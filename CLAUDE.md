@@ -1,6 +1,6 @@
 # ab-tests
 
-This repository holds **build output only**: the `<client>/<test-name>/index.js` files served on GitHub Pages at `https://conversion-rate-store.github.io/ab-tests/...`. They are committed by the CI of [Conversion-Rate-Store/ab-tests-src](https://github.com/Conversion-Rate-Store/ab-tests-src), where the source code lives.
+This repository holds **build output only**: the `<client>/<test-name>/index.js` files served on GitHub Pages at `https://cdn-ab.conversionrate.store/ab-tests/...`. They are committed by the CI of [Conversion-Rate-Store/ab-tests-src](https://github.com/Conversion-Rate-Store/ab-tests-src), where the source code lives.
 
 - Do not create, edit or delete test scripts here. To add or change a test, work in `ab-tests-src` (see its `CLAUDE.md`).
 - Do not rename, move or delete folders: a running test may still load them, and its URL would break.
