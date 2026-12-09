@@ -498,6 +498,12 @@
     margin: 7px 16px 8px;
   }
 
+  /* The theme fixes the card at 54px: below 375px its two lines wrap to four and spill out */
+  .epdp .crs-kit--mobile .crs-kit__row {
+    height: auto;
+    min-height: 54px;
+  }
+
   /* shop pay installments line */
   /* shop pay installments: Shopify allows only position, size and colour, set on the wrapper.
      Its badge does not shrink, so the line gets the screen width to fit on one row */
