@@ -693,21 +693,62 @@
   }
 }
 
-/* Tablet: the material image is too short for both texts and the collection kit at its bottom,
-   so the gold copy replaces the tagline at the top, as on mobile */
+/* Tablet: the material image is only 200-280px tall. The collection kit moves under it instead of
+   covering the jewelry, and 14k is laid out as on mobile: the badge at the top right, above the jewelry,
+   replaces the tagline, and the gold copy sits under the jewelry */
 @media screen and (min-width: 750px) and (max-width: 989px) {
+  /* the theme puts the kit in the image's grid row; the image is row 1 and "Created with" row 2 */
+  .epdp .crs-media .crs-slot.crs-slot--kit {
+    grid-area: 2 / 1 / auto / -1;
+    max-width: none;
+    padding: 12px 0 0;
+  }
+
+  .epdp .crs-media .crs-slot.crs-slot--created {
+    grid-area: 3 / 1 / auto / -1;
+  }
+
+  /* as on mobile: the chevron instead of "What is it for?", which squeezed the text to a narrow column */
+  .epdp .crs-media .crs-kit .crs-kit__row {
+    height: auto;
+    min-height: 54px;
+    padding: 6px;
+  }
+
+  .epdp .crs-media .crs-kit .crs-kit__link {
+    display: none;
+  }
+
+  .epdp .crs-media .crs-kit .crs-kit__chev-lg {
+    display: block;
+  }
+
+  /* The theme fits the five icons in 240-360px, where their labels run together ("Hair/FurFlowersBreastmilk") */
+  .epdp .crs-media .crs-created__icons {
+    gap: 6px;
+  }
+
   .epdp-14k .epdp-tagline {
     display: none;
   }
 
-  .epdp-14k .epdp-gold {
-    top: 12px;
-    bottom: auto;
-  }
-
   .epdp-14k .epdp-badge {
+    top: 14.4%;
     right: 0;
     left: auto;
+  }
+
+  .epdp-14k .epdp-gold {
+    bottom: 8px;
+    max-width: calc(100% - 24px);
+    line-height: 15px;
+  }
+}
+
+/* below 900px the labels need a smaller size to fit with a gap between them */
+@media screen and (min-width: 750px) and (max-width: 899px) {
+  .epdp .crs-media .crs-created__item span {
+    font-size: 12px;
   }
 }
 
