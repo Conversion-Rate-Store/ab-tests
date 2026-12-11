@@ -1,10 +1,7 @@
 (function(){var e=(e,t,n,r=``)=>{window.dataLayer=window.dataLayer||[],window.dataLayer.push({event:`event-to-ga4`,event_name:e,event_desc:t,event_type:n,event_loc:r}),`${e}${t}${n}${r}`},t=e=>new Promise(t=>{let n=document.querySelector(e);if(n){t(n);return}let r=new MutationObserver(()=>{let n=document.querySelector(e);n&&(t(n),r.disconnect())});r.observe(document.documentElement,{childList:!0,subtree:!0})}),n=({name:e,dev:t})=>{},r=e=>{let t=setInterval(function(){typeof window.clarity==`function`&&(clearInterval(t),window.clarity(`set`,e,`variant_1`))},1e3)},i=`/* Out of stock the add-to-cart form is empty and only leaves a gap under "Notify When In Stock" */
 body.dbp .dbp-buybox .box-tocart:not(:has(#product-addtocart-button)),
 body.dbp .dbp-hidden,
-body.dbp .dbp-buybox ul.prices-tier,
 body.dbp .dbp-buybox .product-info-price,
-body.dbp .dbp-buybox .product-reviews-summary,
-body.dbp .dbp-buybox .box-tocart .field.qty,
 body.dbp .dbp-buybox .trust-block__usp-text,
 body.dbp .dbp-buybox etrusted-product-review-list-widget-product-star-extension {
   display: none !important;
@@ -25,9 +22,12 @@ body.dbp .dbp-buybox > .page-title-wrapper {
 body.dbp .dbp-buybox > .product-title-subtitle {
   order: 2;
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: flex-start;
+  row-gap: 13px;
   padding: 0;
-  margin-top: 13px;
+  /* The title keeps the theme's 10px below it */
+  margin-top: 0;
 }
 body.dbp .dbp-buybox > .product-special-attr {
   order: 3;
@@ -57,49 +57,69 @@ body.dbp .dbp-buybox .page-title-wrapper h1 {
   line-height: 40px;
   color: #000;
 }
-body.dbp .dbp-rating {
+/* The store's rating, restyled: a line of its own above the SKU, its stars drawn in the design's star with the
+   store's own fill width, and its link carrying the average and the count */
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary {
   display: flex;
-  flex-wrap: wrap;
+  order: -1;
+  flex-basis: 100%;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 10px;
-}
-body.dbp .dbp-rating__shop {
-  display: flex;
-  white-space: nowrap;
-  align-items: center;
-  gap: 9.7px;
   min-height: 22px;
-  font-size: 13px;
-  line-height: 18.57px;
-  color: #000;
-  text-decoration: none !important;
+  margin: 0;
+  float: none;
 }
-body.dbp .dbp-rating__shop:hover {
-  color: #000;
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .rating-summary {
+  display: flex;
+  align-items: center;
+  margin: 0 9.7px 0 0;
+  overflow: visible;
 }
-body.dbp .dbp-rating__count {
-  color: #575757;
-}
-body.dbp .dbp-stars {
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .rating-result {
   width: 75px;
   height: 13px;
-  background: linear-gradient(90deg, #db6b22 var(--dbp-stars), #ccc var(--dbp-stars));
+  background: #ccc;
   mask: url("https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/star.svg") 0 0 / 13px 13px space no-repeat;
 }
-body.dbp .dbp-rating > a.action.view {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 5px;
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .rating-result::before,
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .rating-result > span::before {
+  display: none;
+}
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .rating-result > span {
+  height: 100%;
+  background: #db6b22;
+}
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .reviews-actions {
+  display: block;
   margin: 0;
+}
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .reviews-actions a {
+  display: flex;
+  align-items: center;
+  gap: 9.7px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18.57px;
+  white-space: nowrap;
+  color: #000;
+  text-decoration: none;
+}
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .reviews-actions a::before {
+  display: none;
+}
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .dbp-rating__count {
+  color: #575757;
+}
+/* No reviews: "Leave review" with the design's icon */
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary.no-rating .reviews-actions a {
+  gap: 5px;
   font-size: 12px;
   line-height: 17px;
   color: #575757;
 }
-body.dbp .dbp-rating > a.action.view::before {
+body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary.no-rating .reviews-actions a::before {
   content: '';
+  display: block;
+  position: static;
   width: 10px;
   height: 11px;
   background: url("https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/leave-review.png") center / contain no-repeat;
@@ -134,126 +154,184 @@ body.dbp .dbp-buybox .heading-title.price-info span {
   text-transform: none;
 }
 
-/* Tier table */
-
-body.dbp .dbp-tiers {
+/* Tier table: the store's own ul.prices-tier, restyled, in the buy box and in the add-to-cart popup. Its rows
+   become subgrids of one grid, so the columns line up; the label and the store's checkbox container dissolve into
+   the row. \`:is()\` takes the popup's id for its weight, which outranks the theme's long selectors in both places. */
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers {
   display: grid;
-  /* Rows are subgrids; their side padding lives in the first and last tracks */
   grid-template-columns: 34px minmax(0, 1fr) 90px 90px auto;
   column-gap: 12px;
   row-gap: 2px;
-  margin-bottom: 22px;
+  float: none;
+  width: auto;
+  margin: 0 0 22px;
   padding: 6px;
   border: 1px solid #e3e7ec;
   border-radius: 16px;
+  list-style: none;
 }
-body.dbp .dbp-tiers__head,
-body.dbp .dbp-tier {
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0 !important;
+  padding: 0;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-wrap {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   column-gap: 12px;
   align-items: center;
+  height: 53px;
+  margin: 0;
   padding: 0;
-}
-body.dbp .dbp-tier__radio,
-body.dbp .dbp-tiers__head span:first-child {
-  margin-left: 14px;
-}
-body.dbp .dbp-tier__total,
-body.dbp .dbp-tiers__head span:last-child {
-  padding-right: 14px;
-}
-body.dbp .dbp-tiers__head {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  font-size: 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
   line-height: normal;
+  letter-spacing: normal;
+  color: #000;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-info,
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-checkbox-container {
+  display: contents;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-wrap > *,
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-checkbox-container > * {
+  grid-row: 1;
+}
+/* The variant's label and price per item take the place of the store's */
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-pieces,
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-price-per-piece {
+  display: none !important;
+}
+/* The store's radio covers the whole row, so every click on the row is one click on it */
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-checkbox-container input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers li:not(.tier-label) .tier-wrap:hover {
+  background: #fff7fb;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers li.dbp-tier--on .tier-wrap {
+  border-color: #f4407c;
+  background: #ffeefa;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-wrap:has(input:focus-visible) {
+  outline: 2px solid #f4407c;
+  outline-offset: 2px;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .checkmark {
+  position: static;
+  grid-column: 1;
+  width: 20px;
+  height: 20px;
+  margin-left: 14px;
+  box-sizing: border-box;
+  border: 2px solid #c9d1d6 !important;
+  border-radius: 50%;
+  background: none !important;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .checkmark::before,
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .checkmark::after {
+  display: none !important;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers li.dbp-tier--on .checkmark {
+  border-color: #f4407c !important;
+  background: #f4407c !important;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .dbp-tier__label {
+  grid-column: 2;
+  font-size: 15px;
+  font-weight: 500;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers li.dbp-tier--on .dbp-tier__label {
+  font-weight: 700;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .dbp-tier__per {
+  grid-column: 3;
+  font-size: 15px;
   color: #575757;
 }
-body.dbp .dbp-tiers__head span:last-child,
-body.dbp .dbp-tier__total {
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-cart {
+  grid-column: 4;
+  justify-self: start;
+  width: auto;
+  margin: 0;
+  padding: 2px 8px;
+  border: 2px solid #fbbf05;
+  border-radius: 5px;
+  background: none !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: center;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers li.dbp-tier--on .tier-cart {
+  background: #fff !important;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers li:not(.tier-label) .tier-cart:empty {
+  visibility: hidden;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-price-amount {
+  grid-column: 5;
+  padding-right: 14px;
+  text-align: right;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-price-amount .price {
+  font-size: 16px;
+  font-weight: 700;
+}
+/* Head */
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-wrap {
+  height: auto;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  cursor: default;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-checkbox-container,
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-cart {
+  font-size: 13px !important;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  color: #575757;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .qty {
+  grid-column: 2;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .qty::before {
+  content: none;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .price_per {
+  grid-column: 3;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-cart {
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .total {
+  grid-column: 5;
+  justify-self: end;
+  padding-right: 14px;
   text-align: right;
 }
 /* Long headings ("Preis pro Artikel", "Gesamtbetrag") wrap rather than widen their columns, so the prices set the
    column widths and the pack labels keep the room */
-body.dbp .dbp-tiers__head span:nth-child(n + 3) {
+body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label :is(.price_per, .tier-cart, .total) {
   width: min-content;
-}
-body.dbp .dbp-tiers__head span:last-child {
-  justify-self: end;
-}
-body.dbp .dbp-buybox .dbp-tier,
-body.dbp .dbp-pop .dbp-tier {
-  height: 53px;
-  margin: 0;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: none;
-  box-shadow: none;
-  font: inherit;
-  line-height: normal;
-  letter-spacing: normal;
-  color: #000;
-  text-align: left;
-  cursor: pointer;
-}
-body.dbp .dbp-buybox .dbp-tier:hover,
-body.dbp .dbp-pop .dbp-tier:hover {
-  background: #fff7fb;
-}
-body.dbp .dbp-buybox .dbp-tier.dbp-tier--on,
-body.dbp .dbp-pop .dbp-tier.dbp-tier--on {
-  border-color: #f4407c;
-  background: #ffeefa;
-}
-body.dbp .dbp-tier__radio {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  box-sizing: border-box;
-  border: 2px solid #c9d1d6;
-  border-radius: 50%;
-}
-body.dbp .dbp-tier--on .dbp-tier__radio {
-  border-color: #f4407c;
-}
-body.dbp .dbp-tier--on .dbp-tier__radio::after {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #f4407c;
-}
-body.dbp .dbp-tier__label {
-  font-size: 15px;
-  font-weight: 500;
-}
-body.dbp .dbp-tier--on .dbp-tier__label {
-  font-weight: 700;
-}
-body.dbp .dbp-tier__per {
-  font-size: 15px;
-  color: #575757;
-}
-body.dbp .dbp-tier__discount i {
-  display: inline-block;
-  padding: 2px 8px;
-  border: 2px solid #fbbf05;
-  border-radius: 5px;
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: normal;
-}
-body.dbp .dbp-tier--on .dbp-tier__discount i {
-  background: #fff;
-}
-body.dbp .dbp-tier__total {
-  font-size: 16px;
-  font-weight: 700;
 }
 
 /* Price, stock and wishlist */
@@ -339,18 +417,33 @@ body.dbp .dbp-buybox .box-tocart .actions {
   flex-wrap: wrap;
   width: auto;
 }
-body.dbp .dbp-qty {
+/* The store's quantity field in the buy box and the sticky bar's stepper share the look */
+body.dbp .dbp-qty,
+body.dbp .dbp-buybox .box-tocart .field.qty {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   gap: 12px;
   box-sizing: border-box;
+  width: auto;
   height: 56px;
+  margin: 0;
   padding: 0 16px;
   border: 1px solid #e3e7ec;
   border-radius: 50px;
 }
-body.dbp .dbp-buybox .box-tocart .dbp-qty .dbp-qty__btn,
+body.dbp .dbp-buybox .box-tocart .field.qty .label {
+  display: none;
+}
+body.dbp .dbp-buybox .box-tocart .field.qty .control {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+body.dbp .dbp-buybox .box-tocart .field.qty a.qtyminus,
+body.dbp .dbp-buybox .box-tocart .field.qty a.qtyplus,
 body.dbp .dbp-sticky .dbp-qty .dbp-qty__btn {
   display: flex;
   align-items: center;
@@ -368,7 +461,15 @@ body.dbp .dbp-sticky .dbp-qty .dbp-qty__btn {
   line-height: 1;
   color: #fff;
 }
-body.dbp .dbp-buybox .dbp-qty input {
+body.dbp .dbp-buybox .box-tocart .field.qty a.qtyminus,
+body.dbp .dbp-buybox .box-tocart .field.qty a.qtyplus {
+  text-decoration: none;
+}
+body.dbp .dbp-buybox .box-tocart .field.qty input::-webkit-inner-spin-button,
+body.dbp .dbp-buybox .box-tocart .field.qty input::-webkit-outer-spin-button {
+  display: none;
+}
+body.dbp .dbp-buybox .box-tocart .field.qty input {
   width: 3ch;
   height: auto;
   margin: 0;
@@ -376,6 +477,7 @@ body.dbp .dbp-buybox .dbp-qty input {
   border: 0;
   background: none;
   box-shadow: none;
+  appearance: textfield;
   font-size: 15px;
   font-weight: 600;
   color: #000;
@@ -667,7 +769,8 @@ body.dbp .dbp-sticky__atc b {
   font-weight: inherit;
 }
 
-/* Add-to-cart popup: the store's popup with the variant's content in it */
+/* Add-to-cart popup: the store's popup with the variant's heading, cart line and "Update" button in it. The
+   store's tier table, close button, Continue shopping and Go to cart and subtotal stay, restyled. */
 body.dbp #confirmBox.dbp-pop-on {
   box-sizing: border-box;
   width: 500px;
@@ -683,9 +786,28 @@ body.dbp:has(#confirmBox.dbp-pop-on) div:has(> #launcher),
 body.dbp:has(#confirmBox.dbp-pop-on) #CookiebotWidget {
   display: none !important;
 }
-body.dbp #confirmBox.dbp-pop-on > :not(#messageBox),
-body.dbp #confirmBox.dbp-pop-on #messageBox > :not(.dbp-pop, .message) {
+body.dbp #confirmBox.dbp-pop-on > :not(#messageBox, .cross),
+body.dbp #confirmBox.dbp-pop-on #messageBox > :not(.dbp-pop, .am-price-container, .qcd-popup__cta, .qcd-popup__actions, .amcart-subtotal, .message) {
   display: none !important;
+}
+body.dbp #confirmBox.dbp-pop-on #messageBox {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  color: #000;
+}
+body.dbp #confirmBox.dbp-pop-on > .cross {
+  top: 24px;
+  right: 24px;
+  width: 24px;
+  height: 24px;
+  background: url("https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/close.svg") center / 24px no-repeat;
+  font-size: 0;
+  color: transparent;
+  transform: none;
+  transition: none;
 }
 body.dbp .dbp-pop {
   display: flex;
@@ -697,6 +819,7 @@ body.dbp .dbp-pop__head {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-right: 32px;
 }
 body.dbp .dbp-pop__check {
   display: flex;
@@ -715,17 +838,6 @@ body.dbp .dbp-pop__title {
   flex: 1;
   font-size: 19px;
   font-weight: 700;
-}
-body.dbp .dbp-pop .dbp-pop__close {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: url("https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/close.svg") center / 24px no-repeat;
-  box-shadow: none;
-  cursor: pointer;
 }
 body.dbp .dbp-pop__item {
   display: flex;
@@ -767,8 +879,7 @@ body.dbp .dbp-pop__price {
   font-weight: 700;
 }
 /* The store centres and pads the popup's paragraphs */
-body.dbp .dbp-pop__more,
-body.dbp .dbp-pop__subtotal {
+body.dbp .dbp-pop__more {
   margin: 0;
   padding: 0;
   text-align: left;
@@ -778,44 +889,59 @@ body.dbp .dbp-pop__more {
   font-weight: 700;
   color: #f4407c;
 }
-body.dbp .dbp-pop .dbp-tiers {
+/* The store hides its popup's tier table on product pages */
+body.dbp #confirmBox.dbp-pop-on .am-price-container {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers {
   grid-template-columns: 30px minmax(0, 1fr) auto auto auto;
   column-gap: 8px;
   row-gap: 6px;
   margin: 0;
+  padding: 6px;
   border-radius: 12px;
 }
-body.dbp .dbp-pop .dbp-tiers__head,
-body.dbp .dbp-pop .dbp-tier {
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-wrap {
   column-gap: 8px;
-}
-body.dbp .dbp-pop .dbp-tier__radio,
-body.dbp .dbp-pop .dbp-tiers__head span:first-child {
-  margin-left: 10px;
-}
-body.dbp .dbp-pop .dbp-tier__total,
-body.dbp .dbp-pop .dbp-tiers__head span:last-child {
-  padding-right: 10px;
-}
-body.dbp .dbp-pop .dbp-tiers__head {
-  padding-top: 6px;
-  padding-bottom: 6px;
-  font-size: 12px;
-}
-body.dbp .dbp-pop .dbp-tier {
-  position: relative;
   height: 48px;
   border-radius: 8px;
 }
-body.dbp .dbp-pop .dbp-tier:has(.dbp-pop__best) {
+/* The store hides the one-pack row in its popup; the head comes first, then the bestseller */
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers > li.final-price {
+  display: none;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers > li.tier-label {
+  order: -2;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers > li.dbp-tier--best {
+  order: -1;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers li.dbp-tier--best .tier-wrap {
   height: 64px;
   padding-top: 10px;
 }
-body.dbp .dbp-pop .dbp-tier__label,
-body.dbp .dbp-pop .dbp-tier__total {
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .checkmark {
+  margin-left: 10px;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-price-amount,
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-label .total {
+  padding-right: 10px;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-label .tier-wrap {
+  height: auto;
+  padding: 6px 0;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-label .tier-checkbox-container,
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-label .tier-cart {
+  font-size: 12px !important;
+}
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .dbp-tier__label,
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-price-amount .price {
   font-size: 14px;
 }
-body.dbp .dbp-pop .dbp-tier__per {
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .dbp-tier__per {
   font-size: 13px;
 }
 /* The bestseller tag sits on the row's top edge, above its label */
@@ -832,9 +958,43 @@ body.dbp .dbp-pop__best {
   letter-spacing: 0.1px;
   color: #fff;
 }
-body.dbp .dbp-pop .dbp-pop__update,
-body.dbp .dbp-pop .dbp-pop__continue,
-body.dbp .dbp-pop .dbp-pop__cart {
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__cta {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__add,
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__add:is(:hover, :focus) {
+  width: 100%;
+  min-height: 0;
+  height: 56px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 50px;
+  background: #f4407c;
+  box-shadow: none;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+  color: #fff;
+  text-transform: none;
+  cursor: pointer;
+}
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__actions {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__actions svg {
+  display: none;
+}
+body.dbp #confirmBox.dbp-pop-on.qcd-popup :is(.qcd-popup__continue, .qcd-popup__cart),
+body.dbp #confirmBox.dbp-pop-on.qcd-popup :is(.qcd-popup__continue, .qcd-popup__cart):is(:hover, :focus) {
+  flex: 1;
+  min-height: 0;
+  height: 48px;
   margin: 0;
   padding: 0 16px;
   border: 0;
@@ -844,39 +1004,34 @@ body.dbp .dbp-pop .dbp-pop__cart {
   font-weight: 700;
   line-height: normal;
   text-transform: none;
-  cursor: pointer;
 }
-body.dbp .dbp-pop .dbp-pop__update {
-  height: 56px;
-  background: #f4407c;
-  font-size: 16px;
-  color: #fff;
-}
-body.dbp .dbp-pop__actions {
-  display: flex;
-  gap: 10px;
-}
-body.dbp .dbp-pop .dbp-pop__continue,
-body.dbp .dbp-pop .dbp-pop__cart {
-  flex: 1;
-  height: 48px;
-}
-body.dbp .dbp-pop .dbp-pop__continue {
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__continue,
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__continue:is(:hover, :focus) {
   border: 2px solid #f4407c;
   background: #fff;
   color: #f4407c;
 }
-body.dbp .dbp-pop .dbp-pop__cart {
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__cart,
+body.dbp #confirmBox.dbp-pop-on.qcd-popup .qcd-popup__cart:is(:hover, :focus) {
   background: #003418;
   color: #fff;
 }
-body.dbp .dbp-pop__subtotal {
+/* The store's subtotal comes after its buttons in the design */
+body.dbp #confirmBox.dbp-pop-on .amcart-subtotal {
   display: flex;
+  order: 1;
   justify-content: space-between;
+  margin: 0;
+  padding: 0;
   font-size: 13px;
+  font-weight: 400;
+  line-height: normal;
   color: #575757;
+  text-align: left;
 }
-body.dbp .dbp-pop__subtotal b {
+body.dbp #confirmBox.dbp-pop-on .amcart-subtotal .price {
+  font-size: 13px;
+  font-weight: 700;
   color: #000;
 }
 
@@ -890,20 +1045,18 @@ body.dbp .dbp-pop__subtotal b {
     font-size: 24px;
     line-height: 30px;
   }
-  body.dbp .dbp-rating {
-    margin-top: 16px;
-  }
-  body.dbp .dbp-rating__shop {
+  body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary .reviews-actions a {
     gap: 6px;
   }
-  body.dbp .dbp-rating > a.action.view {
+  body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary.no-rating .reviews-actions a {
     text-decoration: underline;
   }
-  body.dbp .dbp-rating > a.action.view::before {
+  body.dbp .dbp-buybox .product-title-subtitle .product-reviews-summary.no-rating .reviews-actions a::before {
     display: none;
   }
   body.dbp .dbp-buybox > .product-title-subtitle {
-    margin-top: 16px;
+    row-gap: 16px;
+    margin-top: 6px;
   }
   body.dbp .dbp-buybox .product-title-subtitle .product.attribute.sku,
   body.dbp .dbp-buybox .product-title-subtitle .product.attribute.sku .type {
@@ -937,44 +1090,44 @@ body.dbp .dbp-pop__subtotal b {
   body.dbp .dbp-buybox > .product-info-main {
     margin-top: 16px;
   }
-  body.dbp .dbp-tiers {
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers {
     grid-template-columns: 30px minmax(0, 1fr) auto auto auto;
     column-gap: 8px;
     margin-bottom: 16px;
     border-radius: 12px;
   }
-  body.dbp .dbp-tiers__head,
-  body.dbp .dbp-tier {
+  /* The popup's own rows outrank this */
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-wrap {
     column-gap: 8px;
-  }
-  body.dbp .dbp-tier__radio,
-  body.dbp .dbp-tiers__head span:first-child {
-    margin-left: 10px;
-  }
-  body.dbp .dbp-tier__total,
-  body.dbp .dbp-tiers__head span:last-child {
-    padding-right: 10px;
-  }
-  body.dbp .dbp-tiers__head {
-    padding-top: 6px;
-    padding-bottom: 6px;
-    font-size: 12px;
-  }
-  body.dbp .dbp-tiers__head span:nth-child(4) {
-    visibility: hidden;
-  }
-  body.dbp .dbp-buybox .dbp-tier {
     height: 46px;
     border-radius: 8px;
   }
-  body.dbp .dbp-tier__label,
-  body.dbp .dbp-tier__total {
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .checkmark {
+    margin-left: 10px;
+  }
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-price-amount,
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .total {
+    padding-right: 10px;
+  }
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-wrap {
+    height: auto;
+    padding: 6px 0;
+  }
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-checkbox-container,
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-cart {
+    font-size: 12px !important;
+  }
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-label .tier-cart {
+    visibility: hidden;
+  }
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .dbp-tier__label,
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .tier-price-amount .price {
     font-size: 13px;
   }
-  body.dbp .dbp-tier__per {
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers .dbp-tier__per {
     font-size: 12px;
   }
-  body.dbp .dbp-tier__discount i {
+  body.dbp :is(.dbp-buybox, #confirmBox) ul.dbp-tiers li:not(.tier-label) .tier-cart {
     padding: 2px 5px;
   }
   body.dbp .dbp-price {
@@ -986,7 +1139,8 @@ body.dbp .dbp-pop__subtotal b {
   body.dbp .dbp-buybox #product-addtocart-button {
     padding: 0 12px;
   }
-  body.dbp .dbp-qty {
+  body.dbp .dbp-qty,
+  body.dbp .dbp-buybox .box-tocart .field.qty {
     justify-content: space-between;
     gap: 0;
     width: 110px;
@@ -994,14 +1148,18 @@ body.dbp .dbp-pop__subtotal b {
     padding: 0 16px;
     border-color: #c9d1d6;
   }
-  body.dbp .dbp-buybox .box-tocart .dbp-qty .dbp-qty__btn,
+  body.dbp .dbp-buybox .box-tocart .field.qty a.qtyminus,
+  body.dbp .dbp-buybox .box-tocart .field.qty a.qtyplus,
   body.dbp .dbp-sticky .dbp-qty .dbp-qty__btn {
     width: 16px;
     background: none;
     font-size: 18px;
     color: #000;
   }
-  body.dbp .dbp-buybox .dbp-qty input {
+  body.dbp .dbp-buybox .box-tocart .field.qty .control {
+    gap: 0;
+  }
+  body.dbp .dbp-buybox .box-tocart .field.qty input {
     font-size: 16px;
     font-weight: 700;
   }
@@ -1094,6 +1252,16 @@ body.dbp .dbp-pop__subtotal b {
     border-radius: 20px;
     background: #fff url("https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/heart.svg") center / 24px no-repeat;
   }
+  /* The heart is the store's wishlist link */
+  body.dbp .product.media > a.dbp-gallery-heart {
+    font-size: 0;
+    color: transparent;
+    text-decoration: none;
+  }
+  body.dbp .product.media > a.dbp-gallery-heart::before,
+  body.dbp .product.media > a.dbp-gallery-heart::after {
+    display: none;
+  }
   body.dbp .dbp-buybox .dbp-price .product-addto-links {
     display: none;
   }
@@ -1170,34 +1338,20 @@ body.dbp .dbp-pop__subtotal b {
     padding: 18px 16px max(20px, env(safe-area-inset-bottom));
     border-radius: 20px 20px 0 0;
   }
+  body.dbp #confirmBox.dbp-pop-on > .cross {
+    top: 20px;
+    right: 16px;
+  }
 }
-`,a={en:{locale:`en-GB`,orderMore:`Order more and get a discount`,addedToCart:`Added to cart`,close:`Close`,continueShopping:`Continue shopping`,goToCart:`Go to cart`,cartSubtotal:`Cart subtotal`,bestseller:`Bestseller`,updateTo:`Update to {packs} · {price}`,quantity:`Quantity`,perItem:`Per item`,discount:`Discount`,total:`Total`,pack:`pack`,packs:`packs`,wishlist:`Wishlist`,decrease:`Decrease quantity`,increase:`Increase quantity`,each:`{price} each`,guarantee:`Growth guarantee`,guaranteeText:`If a bulb doesn’t sprout, we replace it or refund you.`,freeShipping:`Free shipping from {amount}`,shippingCost:`Otherwise {cost} to {country}`,shippingSeason:`bulbs ship in their planting season`,grown:`Grown by Dutch farmers, packed in Holland`,grownText:`Shipped from the Netherlands · company details on About us`,reviewCount:[`{count} review`,`{count} reviews`]},de:{locale:`de-DE`,orderMore:`Mehr bestellen und einen Rabatt erhalten`,addedToCart:`Zum Warenkorb hinzugefügt`,close:`Schließen`,continueShopping:`Einkauf fortsetzen`,goToCart:`Zum Warenkorb`,cartSubtotal:`Warenkorb Zwischensumme`,bestseller:`Bestseller`,updateTo:`Auf {packs} erhöhen · {price}`,quantity:`Menge`,perItem:`Preis pro Artikel`,discount:`Rabatt`,total:`Gesamtbetrag`,pack:`Packung`,packs:`Packungen`,wishlist:`Wunschliste`,decrease:`Menge verringern`,increase:`Menge erhöhen`,each:`{price} pro Stück`,guarantee:`Wachstumsgarantie`,guaranteeText:`Treibt eine Zwiebel nicht aus, ersetzen wir sie oder erstatten Ihnen den Betrag.`,freeShipping:`Kostenloser Versand ab {amount}`,shippingCost:`Sonst {cost} ({country})`,shippingSeason:`Zwiebeln werden zur Pflanzzeit versandt`,grown:`Von niederländischen Gärtnern gezogen, in Holland verpackt`,grownText:`Versand aus den Niederlanden · Firmenangaben unter „Über uns“`,reviewCount:[`{count} Bewertung`,`{count} Bewertungen`]},fr:{locale:`fr-FR`,orderMore:`Commandez plus et obtenez une réduction`,addedToCart:`Ajouté au panier`,close:`Fermer`,continueShopping:`Continuez vos achats`,goToCart:`Voir le panier`,cartSubtotal:`Sous-total du panier`,bestseller:`Meilleure vente`,updateTo:`Passer à {packs} · {price}`,quantity:`Quantité`,perItem:`Prix par article`,discount:`Remise`,total:`Somme totale`,pack:`paquet`,packs:`paquets`,wishlist:`Liste d’envies`,decrease:`Diminuer la quantité`,increase:`Augmenter la quantité`,each:`{price} l’unité`,guarantee:`Garantie de croissance`,guaranteeText:`Si un bulbe ne germe pas, nous le remplaçons ou vous remboursons.`,freeShipping:`Livraison gratuite dès {amount}`,shippingCost:`Sinon {cost} ({country})`,shippingSeason:`les bulbes sont expédiés à leur saison de plantation`,grown:`Cultivés par des producteurs néerlandais, emballés en Hollande`,grownText:`Expédié depuis les Pays-Bas · informations sur l’entreprise dans « À propos »`,reviewCount:[`{count} avis`,`{count} avis`]},it:{locale:`it-IT`,orderMore:`Ordina di più e ottieni uno sconto`,addedToCart:`Aggiunto al carrello`,close:`Chiudi`,continueShopping:`Continua gli Acquisti`,goToCart:`Vai al carrello`,cartSubtotal:`Subtotale carrello`,bestseller:`Più venduto`,updateTo:`Passa a {packs} · {price}`,quantity:`Quantità`,perItem:`Prezzo per articolo`,discount:`Sconto`,total:`Somma totale`,pack:`confezione`,packs:`confezioni`,wishlist:`Lista dei desideri`,decrease:`Diminuisci la quantità`,increase:`Aumenta la quantità`,each:`{price} cad.`,guarantee:`Garanzia di crescita`,guaranteeText:`Se un bulbo non germoglia, lo sostituiamo o ti rimborsiamo.`,freeShipping:`Spedizione gratuita da {amount}`,shippingCost:`Altrimenti {cost} ({country})`,shippingSeason:`i bulbi vengono spediti nella loro stagione di impianto`,grown:`Coltivati da agricoltori olandesi, confezionati in Olanda`,grownText:`Spedito dai Paesi Bassi · dati aziendali in «Chi siamo»`,reviewCount:[`{count} recensione`,`{count} recensioni`]}},o=e=>e in a,s=a[document.documentElement.lang]??a.en,c=e=>`€`+e.toFixed(2).replace(`.`,`,`).replace(/\B(?=(\d{3})+,)/g,` `),l=(e,t=0)=>new Intl.NumberFormat(s.locale,{minimumFractionDigits:t,maximumFractionDigits:t}).format(e),u=e=>Math.round(e*100)/100,d=e=>parseFloat(e.dataset.priceAmount.replace(`,`,`.`)),f=t=>{t.classList.add(`dbp-buybox`),p(t);let n=m(t),r=t.querySelector(`.heading-title.price-info`);r.querySelector(`span`).textContent=s.orderMore,r.classList.toggle(`dbp-hidden`,!n.length);let i=t.querySelector(`#qty`),a=d(t.querySelector(`.product-info-price [data-price-type="finalPrice"]`)),o=t.querySelector(`.product-info-price .old-price [data-price-amount]`),l=o?d(o):0,f=document.createElement(`div`);f.className=`dbp-price`,f.innerHTML=`
+`,a={en:{locale:`en-GB`,orderMore:`Order more and get a discount`,addedToCart:`Added to cart`,bestseller:`Bestseller`,updateTo:`Update to {packs} · {price}`,quantity:`Quantity`,perItem:`Per item`,discount:`Discount`,total:`Total`,pack:`pack`,packs:`packs`,decrease:`Decrease quantity`,increase:`Increase quantity`,each:`{price} each`,guarantee:`Growth guarantee`,guaranteeText:`If a bulb doesn’t sprout, we replace it or refund you.`,freeShipping:`Free shipping from {amount}`,shippingCost:`Otherwise {cost} to {country}`,shippingSeason:`bulbs ship in their planting season`,grown:`Grown by Dutch farmers, packed in Holland`,grownText:`Shipped from the Netherlands · company details on About us`,reviewCount:[`{count} review`,`{count} reviews`]},de:{locale:`de-DE`,orderMore:`Mehr bestellen und einen Rabatt erhalten`,addedToCart:`Zum Warenkorb hinzugefügt`,bestseller:`Bestseller`,updateTo:`Auf {packs} erhöhen · {price}`,quantity:`Menge`,perItem:`Preis pro Artikel`,discount:`Rabatt`,total:`Gesamtbetrag`,pack:`Packung`,packs:`Packungen`,decrease:`Menge verringern`,increase:`Menge erhöhen`,each:`{price} pro Stück`,guarantee:`Wachstumsgarantie`,guaranteeText:`Treibt eine Zwiebel nicht aus, ersetzen wir sie oder erstatten Ihnen den Betrag.`,freeShipping:`Kostenloser Versand ab {amount}`,shippingCost:`Sonst {cost} ({country})`,shippingSeason:`Zwiebeln werden zur Pflanzzeit versandt`,grown:`Von niederländischen Gärtnern gezogen, in Holland verpackt`,grownText:`Versand aus den Niederlanden · Firmenangaben unter „Über uns“`,reviewCount:[`{count} Bewertung`,`{count} Bewertungen`]},fr:{locale:`fr-FR`,orderMore:`Commandez plus et obtenez une réduction`,addedToCart:`Ajouté au panier`,bestseller:`Meilleure vente`,updateTo:`Passer à {packs} · {price}`,quantity:`Quantité`,perItem:`Prix par article`,discount:`Remise`,total:`Somme totale`,pack:`paquet`,packs:`paquets`,decrease:`Diminuer la quantité`,increase:`Augmenter la quantité`,each:`{price} l’unité`,guarantee:`Garantie de croissance`,guaranteeText:`Si un bulbe ne germe pas, nous le remplaçons ou vous remboursons.`,freeShipping:`Livraison gratuite dès {amount}`,shippingCost:`Sinon {cost} ({country})`,shippingSeason:`les bulbes sont expédiés à leur saison de plantation`,grown:`Cultivés par des producteurs néerlandais, emballés en Hollande`,grownText:`Expédié depuis les Pays-Bas · informations sur l’entreprise dans « À propos »`,reviewCount:[`{count} avis`,`{count} avis`]},it:{locale:`it-IT`,orderMore:`Ordina di più e ottieni uno sconto`,addedToCart:`Aggiunto al carrello`,bestseller:`Più venduto`,updateTo:`Passa a {packs} · {price}`,quantity:`Quantità`,perItem:`Prezzo per articolo`,discount:`Sconto`,total:`Somma totale`,pack:`confezione`,packs:`confezioni`,decrease:`Diminuisci la quantità`,increase:`Aumenta la quantità`,each:`{price} cad.`,guarantee:`Garanzia di crescita`,guaranteeText:`Se un bulbo non germoglia, lo sostituiamo o ti rimborsiamo.`,freeShipping:`Spedizione gratuita da {amount}`,shippingCost:`Altrimenti {cost} ({country})`,shippingSeason:`i bulbi vengono spediti nella loro stagione di impianto`,grown:`Coltivati da agricoltori olandesi, confezionati in Olanda`,grownText:`Spedito dai Paesi Bassi · dati aziendali in «Chi siamo»`,reviewCount:[`{count} recensione`,`{count} recensioni`]}},o=e=>e in a,s=a[document.documentElement.lang]??a.en,c=e=>`€`+e.toFixed(2).replace(`.`,`,`).replace(/\B(?=(\d{3})+,)/g,` `),l=(e,t=0)=>new Intl.NumberFormat(s.locale,{minimumFractionDigits:t,maximumFractionDigits:t}).format(e),u=e=>Math.round(e*100)/100,d=e=>parseFloat(e.dataset.priceAmount.replace(`,`,`.`)),f=e=>{e.classList.add(`dbp-buybox`),p(e);let t=m(e),n=e.querySelector(`.heading-title.price-info`);n.querySelector(`span`).textContent=s.orderMore,n.classList.toggle(`dbp-hidden`,!t.length);let r=e.querySelector(`#qty`),i=d(e.querySelector(`.product-info-price [data-price-type="finalPrice"]`)),a=e.querySelector(`.product-info-price .old-price [data-price-amount]`),o=a?d(a):0,l=document.createElement(`div`);l.className=`dbp-price`,l.innerHTML=`
     <span class="dbp-price__now"></span>
     <s class="dbp-price__old"></s>
-    <span class="dbp-stock"></span>`;let v=f.querySelector(`.dbp-stock`);v.textContent=t.querySelector(`.product-info-price .stock`).textContent.trim(),v.classList.toggle(`dbp-stock--out`,document.body.classList.contains(`product-unavailable`)),t.querySelector(`.product-info-price`).after(f),f.append(t.querySelector(`.product-addto-links`));let y=n.length?h(n):null;y&&t.querySelector(`ul.prices-tier`).before(y);let b=i?g(t):null,x=document.createElement(`b`);x.className=`dbp-atc-price`,t.querySelector(`#product-addtocart-button`)?.append(x),_(t);let S=n[0]?.units??``,C=parseInt(S,10),w=()=>Math.min(9999,Math.max(1,parseInt(i?.value??`1`,10)||1)),T=()=>{let e=w(),r=n.filter(t=>t.qty<=e).pop(),i=r?u(e*r.total/r.qty):a;f.querySelector(`.dbp-price__now`).textContent=c(i),f.querySelector(`.dbp-price__old`).textContent=l>i/e?c(u(l*e)):``,x.textContent=` · ${c(i)}`;let o=S.replace(/^\d+/,String(C*e)),d=n[0]?.per===null?``:` · ${s.each.replace(`{price}`,c(u(i/(C*e))))}`,p=C?o+d:``;t.dispatchEvent(new CustomEvent(`dbp:qty`,{detail:{qty:e,price:x.textContent,units:p}})),b&&document.activeElement!==b&&(b.value=String(e)),y?.querySelectorAll(`.dbp-tier`).forEach(t=>{let n=+t.dataset.qty===e;t.classList.toggle(`dbp-tier--on`,n),t.setAttribute(`aria-checked`,String(n))})},E=e=>{i.value=String(Math.min(9999,Math.max(1,e))),i.dispatchEvent(new Event(`change`,{bubbles:!0})),T()};y?.addEventListener(`click`,t=>{let r=t.target.closest(`.dbp-tier`);r&&(e(`exp_pdp_tier`,r.dataset.qty,`click`,`Buy box`),n.find(e=>e.qty===+r.dataset.qty).wrap.click(),T())}),b&&(t.querySelector(`.dbp-qty__minus`).addEventListener(`click`,t=>{t.isTrusted&&e(`exp_pdp_qty`,`minus`,`click`,`Buy box`),E(w()-1)}),t.querySelector(`.dbp-qty__plus`).addEventListener(`click`,t=>{t.isTrusted&&e(`exp_pdp_qty`,`plus`,`click`,`Buy box`),E(w()+1)}),b.addEventListener(`input`,()=>{b.value=b.value.replace(/\D/g,``),b.value&&E(+b.value)}),b.addEventListener(`change`,()=>e(`exp_pdp_qty`,`typed`,`click`,`Buy box`)),b.addEventListener(`blur`,T),i.addEventListener(`change`,T)),t.querySelector(`#product-addtocart-button`)?.addEventListener(`click`,t=>{t.isTrusted&&e(`exp_pdp_atc`,String(w()),`click`,`Buy box`)}),T()},p=t=>{let n=document.createElement(`div`);n.className=`dbp-rating`,t.querySelector(`.page-title-wrapper h1`).after(n),n.addEventListener(`click`,t=>{t.target.closest(`a`)&&e(`exp_pdp_rating`,n.dataset.rating??`Leave review`,`click`,`Buy box`)});let r=t.querySelector(`.product-title-subtitle .product-reviews-summary`),i=r.querySelector(`.rating-result`);if(!i){n.append(r.querySelector(`.reviews-actions a`));return}let a=parseInt(i.title)/20;n.dataset.rating=a.toFixed(1);let o=parseInt(r.querySelector(`.reviews-actions a`).textContent),c=Math.floor(a);n.innerHTML=`
-    <a class="dbp-rating__shop" href="#reviews">
-      <span class="dbp-stars" style="--dbp-stars: ${c*15.5+(a-c)*13}px"></span>
-      <b>${l(a,1)}</b>
-      <span class="dbp-rating__count">${s.reviewCount[o===1?0:1].replace(`{count}`,l(o))}</span>
-    </a>`},m=e=>{let t=[...e.querySelectorAll(`ul.prices-tier li.item:not(.tier-label) .tier-wrap`)];if(!t.length)return[];let n=parseInt(t[0].querySelector(`.tier-pieces`).textContent,10),r=/gram/i.test(t[0].querySelector(`.tier-pieces`).textContent);return t.map(e=>{let t=+e.dataset.qty,i=d(e.querySelector(`.tier-price-amount [data-price-amount]`)),a=e.querySelector(`.tier-pieces`).textContent.trim().replace(/^\d+/,String(n*t));return{qty:t,total:i,units:a,label:`${t} ${t===1?s.pack:s.packs} · ${a}`,per:r?null:u(i/(n*t)),discount:e.querySelector(`.tier-cart`).textContent.trim().replace(`-`,`−`),wrap:e}})},h=e=>{let t=document.createElement(`div`);return t.className=`dbp-tiers`,t.setAttribute(`role`,`radiogroup`),t.innerHTML=`
-    <div class="dbp-tiers__head"><span></span><span>${s.quantity}</span><span>${s.perItem}</span><span>${s.discount}</span><span>${s.total}</span></div>
-    ${e.map(e=>`
-      <button type="button" class="dbp-tier" role="radio" data-qty="${e.qty}">
-        <span class="dbp-tier__radio"></span>
-        <span class="dbp-tier__label">${e.label}</span>
-        <span class="dbp-tier__per">${e.per===null?``:c(e.per)}</span>
-        <span class="dbp-tier__discount">${e.discount?`<i>${e.discount}</i>`:``}</span>
-        <span class="dbp-tier__total">${c(e.total)}</span>
-      </button>`).join(``)}`,t},g=e=>(e.querySelector(`.box-tocart .field.qty`).insertAdjacentHTML(`afterend`,`<div class="dbp-qty">
-      <button type="button" class="dbp-qty__btn dbp-qty__minus" aria-label="${s.decrease}">−</button>
-      <input class="dbp-qty__input" inputmode="numeric" aria-label="${s.quantity}">
-      <button type="button" class="dbp-qty__btn dbp-qty__plus" aria-label="${s.increase}">+</button>
-    </div>`),e.querySelector(`.dbp-qty__input`)),_=e=>{let[t,n]=document.querySelector(`.hv2-usp__item.-shipping`)?.textContent.match(/€\s?\d[\d.,]*\d/g)??[],r=document.querySelector(`.hv2-delivery__country`)?.textContent.trim(),i=n&&r?`${s.shippingCost.replace(`{cost}`,n).replace(`{country}`,r)} · `:``,a=e.querySelectorAll(`.trust-block__usp-text`)[1]?.textContent.trim()??``,o=[[s.guarantee,s.guaranteeText],t?[s.freeShipping.replace(`{amount}`,t),i+s.shippingSeason]:[a,``],[s.grown,s.grownText]];e.querySelectorAll(`.trust-block__usp`).forEach((e,t)=>{e.insertAdjacentHTML(`beforeend`,`<span class="dbp-usp"><b>${o[t][0]}</b><span>${o[t][1]}</span></span>`)})},v=`https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/play.svg`,y=()=>new Promise(e=>{let t=()=>window.jQuery?e(window.jQuery):setTimeout(t,50);t()}),b=async(t,n)=>{t.parentElement.classList.add(`dbp-main`);let r=document.createElement(`div`);r.className=`dbp-aside`,n.before(r),r.append(n);let i=t.querySelector(`[data-gallery-role=gallery-placeholder]`),a=await y(),o=()=>a(i).data(`gallery`)?.fotorama,c=o()??await new Promise(e=>a(i).one(`gallery:loaded`,()=>e(o()))),l=c.data.map((e,t)=>({...e,index:t})),u=l.filter(e=>e.type===`video`),d=l.filter(e=>e.type!==`video`),f=[d[0],...u,...d.slice(1)],p=f.length-5,m=document.createElement(`div`);m.className=`dbp-gallery`,m.innerHTML=f.slice(0,5).map((e,t)=>`
+    <span class="dbp-stock"></span>`;let f=l.querySelector(`.dbp-stock`);f.textContent=e.querySelector(`.product-info-price .stock`).textContent.trim(),f.classList.toggle(`dbp-stock--out`,document.body.classList.contains(`product-unavailable`)),e.querySelector(`.product-info-price`).after(l),l.append(e.querySelector(`.product-addto-links`));let v=t.length?h(e.querySelector(`ul.prices-tier`),t):null,y=document.createElement(`b`);y.className=`dbp-atc-price`,e.querySelector(`#product-addtocart-button`)?.append(y),_(e);let b=t[0]?.units??``,x=parseInt(b,10),S=()=>Math.min(9999,Math.max(1,parseInt(r?.value??`1`,10)||1)),C=()=>{let n=S(),r=t.filter(e=>e.qty<=n).pop(),a=r?u(n*r.total/r.qty):i;l.querySelector(`.dbp-price__now`).textContent=c(a),l.querySelector(`.dbp-price__old`).textContent=o>a/n?c(u(o*n)):``,y.textContent=` · ${c(a)}`;let d=b.replace(/^\d+/,String(x*n)),f=t[0]?.per===null?``:` · ${s.each.replace(`{price}`,c(u(a/(x*n))))}`,p=x?d+f:``;e.dispatchEvent(new CustomEvent(`dbp:qty`,{detail:{qty:n,price:y.textContent,units:p}})),g(t,t.find(e=>e.qty===n))};v?.addEventListener(`click`,e=>{e.target.closest(`.tier-wrap[data-qty]`)&&(C(),setTimeout(C))}),r&&(e.querySelector(`.box-tocart .field.qty`).addEventListener(`click`,()=>setTimeout(C)),r.addEventListener(`input`,C),r.addEventListener(`change`,C)),C()},p=e=>{let t=e.querySelector(`.product-title-subtitle .product-reviews-summary`),n=t.querySelector(`.rating-result`),r=t.querySelector(`.reviews-actions a`);if(!n)return;let i=parseInt(n.title)/20,a=parseInt(r.textContent),o=document.createElement(`b`);o.textContent=l(i,1);let c=document.createElement(`span`);c.className=`dbp-rating__count`,c.textContent=s.reviewCount[a===1?0:1].replace(`{count}`,l(a)),r.replaceChildren(o,c)},m=e=>{let t=[...e.querySelectorAll(`ul.prices-tier li.item:not(.tier-label) .tier-wrap`)];if(!t.length)return[];let n=parseInt(t[0].querySelector(`.tier-pieces`).textContent,10),r=/gram/i.test(t[0].querySelector(`.tier-pieces`).textContent);return t.map(e=>{let t=+e.dataset.qty,i=d(e.querySelector(`.tier-price-amount [data-price-amount]`)),a=e.querySelector(`.tier-pieces`).textContent.trim().replace(/^\d+/,String(n*t));return{qty:t,total:i,units:a,label:`${t} ${t===1?s.pack:s.packs} · ${a}`,per:r?null:u(i/(n*t)),discount:e.querySelector(`.tier-cart`).textContent.trim().replace(`-`,`−`),wrap:e}})},h=(e,t)=>{e.classList.add(`dbp-tiers`);let n=e.querySelector(`.tier-label`);return[[`.qty`,s.quantity],[`.price_per`,s.perItem],[`.discount`,s.discount],[`.total`,s.total]].forEach(([e,t])=>{let r=n?.querySelector(e);r&&(r.textContent=t)}),t.forEach(e=>{let t=document.createElement(`span`);t.className=`dbp-tier__label`,t.textContent=e.label;let n=document.createElement(`span`);n.className=`dbp-tier__per`,n.textContent=e.per===null?``:c(e.per),e.wrap.querySelector(`label`).prepend(t,n)}),e},g=(e,t)=>{e.forEach(e=>{e.wrap.parentElement.classList.toggle(`dbp-tier--on`,e===t),e.wrap.querySelector(`input[type="radio"]`).checked=e===t})},_=e=>{let[t,n]=document.querySelector(`.hv2-usp__item.-shipping`)?.textContent.match(/€\s?\d[\d.,]*\d/g)??[],r=document.querySelector(`.hv2-delivery__country`)?.textContent.trim(),i=n&&r?`${s.shippingCost.replace(`{cost}`,n).replace(`{country}`,r)} · `:``,a=e.querySelectorAll(`.trust-block__usp-text`)[1]?.textContent.trim()??``,o=[[s.guarantee,s.guaranteeText],t?[s.freeShipping.replace(`{amount}`,t),i+s.shippingSeason]:[a,``],[s.grown,s.grownText]];e.querySelectorAll(`.trust-block__usp`).forEach((e,t)=>{e.insertAdjacentHTML(`beforeend`,`<span class="dbp-usp"><b>${o[t][0]}</b><span>${o[t][1]}</span></span>`)})},v=`https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/play.svg`,y=()=>new Promise(e=>{let t=()=>window.jQuery?e(window.jQuery):setTimeout(t,50);t()}),b=async(t,n)=>{t.parentElement.classList.add(`dbp-main`);let r=document.createElement(`div`);r.className=`dbp-aside`,n.before(r),r.append(n);let i=t.querySelector(`[data-gallery-role=gallery-placeholder]`),a=await y(),o=()=>a(i).data(`gallery`)?.fotorama,s=o()??await new Promise(e=>a(i).one(`gallery:loaded`,()=>e(o()))),c=s.data.map((e,t)=>({...e,index:t})),l=c.filter(e=>e.type===`video`),u=c.filter(e=>e.type!==`video`),d=[u[0],...l,...u.slice(1)],f=d.length-5,p=document.createElement(`div`);p.className=`dbp-gallery`,p.innerHTML=d.slice(0,5).map((e,t)=>`
       <button type="button" class="dbp-gallery__item" data-index="${e.index}">
         <img src="${e.img}" alt="${(e.caption??``).replace(/"/g,`&quot;`)}"${t?` loading="lazy"`:``}>
         ${e.type===`video`?`<img class="dbp-gallery__play" src="${v}" alt="">`:``}
-        ${t===4&&p>0?`<span class="dbp-gallery__more">+${p}</span>`:``}
-      </button>`).join(``),i.before(m),m.addEventListener(`click`,t=>{let n=t.target.closest(`.dbp-gallery__item`);if(!n)return;let r=[...m.children].indexOf(n);e(`exp_pdp_gallery`,n.querySelector(`.dbp-gallery__more`)?`more`:String(r+1),`click`,`Gallery`),c.show({index:+n.dataset.index,time:0}),c.requestFullScreen()}),matchMedia(`(max-width: 768px)`).matches&&c.setOptions({thumbwidth:58,thumbheight:58,thumbmargin:8});let h=t.querySelector(`.fotorama__stage`);h.insertAdjacentHTML(`beforeend`,`<span class="dbp-gallery-count"></span>`);let g=h.querySelector(`.dbp-gallery-count`),_=()=>g.textContent=`${c.activeIndex+1} / ${c.size}`,b=matchMedia(`(max-width: 768px)`).matches,x=new Set([c.activeIndex]);return a(i.querySelector(`.fotorama`)).on(`fotorama:show`,()=>{_(),!(!b||x.has(c.activeIndex))&&(x.add(c.activeIndex),e(`exp_pdp_gallery_swipe`,String(c.activeIndex+1),`view`,`Gallery`))}),_(),t.insertAdjacentHTML(`beforeend`,`<button type="button" class="dbp-gallery-heart" aria-label="${s.wishlist}"></button>`),t.querySelector(`.dbp-gallery-heart`).addEventListener(`click`,()=>{e(`exp_pdp_wishlist`,`Wishlist`,`click`,`Gallery`),n.querySelector(`.towishlist`).click()}),d.map(e=>e.img)},x=(t,n)=>{let r=t.querySelector(`#product-addtocart-button`);if(!r||!t.querySelector(`.dbp-qty`))return;let i=document.createElement(`div`);i.className=`dbp-sticky`,i.innerHTML=`
+        ${t===4&&f>0?`<span class="dbp-gallery__more">+${f}</span>`:``}
+      </button>`).join(``),i.before(p),p.addEventListener(`click`,t=>{let n=t.target.closest(`.dbp-gallery__item`);if(!n)return;let r=[...p.children].indexOf(n);e(`exp_pdp_gallery`,n.querySelector(`.dbp-gallery__more`)?`more`:String(r+1),`click`,`Gallery`),s.show({index:+n.dataset.index,time:0}),s.requestFullScreen()}),matchMedia(`(max-width: 768px)`).matches&&s.setOptions({thumbwidth:58,thumbheight:58,thumbmargin:8});let m=t.querySelector(`.fotorama__stage`);m.insertAdjacentHTML(`beforeend`,`<span class="dbp-gallery-count"></span>`);let h=m.querySelector(`.dbp-gallery-count`),g=()=>h.textContent=`${s.activeIndex+1} / ${s.size}`;a(i.querySelector(`.fotorama`)).on(`fotorama:show`,g),g();let _=n.querySelector(`.towishlist`);if(_){let e=document.createComment(`dbp-wishlist`);_.before(e);let n=matchMedia(`(max-width: 768px)`),r=()=>{_.classList.toggle(`dbp-gallery-heart`,n.matches),n.matches?t.append(_):e.after(_)};n.addEventListener(`change`,r),r()}return u.map(e=>e.img)},x=(t,n)=>{let r=t.querySelector(`#product-addtocart-button`),i=t.querySelector(`#qty`);if(!r||!i)return;let a=document.createElement(`div`);a.className=`dbp-sticky`,a.innerHTML=`
     <div class="dbp-sticky__inner">
       <div class="dbp-sticky__product">
         <img class="dbp-sticky__photo" src="${n}" alt="">
@@ -1212,19 +1366,13 @@ body.dbp .dbp-pop__subtotal b {
         </div>
         <button type="button" class="dbp-sticky__atc"><span></span><b></b></button>
       </div>
-    </div>`,i.querySelector(`.dbp-sticky__name`).textContent=t.querySelector(`h1`).textContent.trim(),i.querySelector(`.dbp-sticky__atc span`).textContent=r.querySelector(`span`).textContent.trim(),document.body.append(i),document.body.classList.add(`dbp-has-sticky`),t.addEventListener(`dbp:qty`,e=>{let{qty:t,price:n,units:r}=e.detail;i.querySelector(`.dbp-qty__value`).textContent=String(t),i.querySelector(`.dbp-sticky__atc b`).textContent=n,i.querySelector(`.dbp-sticky__units`).textContent=r}),t.querySelector(`#qty`).dispatchEvent(new Event(`change`,{bubbles:!0})),i.querySelector(`.dbp-qty__minus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`minus`,`click`,`Sticky bar`),t.querySelector(`.dbp-qty__minus`).click()}),i.querySelector(`.dbp-qty__plus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`plus`,`click`,`Sticky bar`),t.querySelector(`.dbp-qty__plus`).click()}),i.querySelector(`.dbp-sticky__atc`).addEventListener(`click`,()=>{e(`exp_pdp_atc`,i.querySelector(`.dbp-qty__value`).textContent,`click`,`Sticky bar`),r.click()});let a=!1,o=()=>{let t=r.getBoundingClientRect().bottom<0;document.body.classList.toggle(`dbp-sticky-shown`,t),t&&!a&&(a=!0,e(`exp_pdp_sticky_view`,`Sticky bar shown`,`view`,`Sticky bar`))};window.addEventListener(`scroll`,o,{passive:!0}),o()},S=()=>{new MutationObserver(()=>{let e=document.querySelector(`#confirmBox`),t=e?.querySelector(`#messageBox .qcd-popup__cta`);if(!(!e||!t||t.classList.contains(`dbp-pop-tried`))){t.classList.add(`dbp-pop-tried`);try{T(e)}catch{e.classList.remove(`dbp-pop-on`),e.querySelector(`.dbp-pop`)?.remove()}}}).observe(document.body,{childList:!0,subtree:!0})},C=()=>{let e=document.body.classList;return e.contains(`catalog-product-view`)?`PDP`:e.contains(`catalog-category-view`)?`Category`:e.contains(`catalogsearch-result-index`)?`Search`:`Other`},w=(e,t)=>{let n=e.filter(e=>e.qty<=t).pop();return u(t*n.total/n.qty)},T=t=>{let n=t.querySelector(`#messageBox`),r=parseInt(n.querySelector(`.qcd-popup__added`).textContent.match(/\d+/)[0],10),i=m(t),a=i.filter(e=>e.qty>1),o=a.filter(e=>e.qty>r),l=a.length>=3?o.find(e=>e.qty===10):void 0;l&&o.unshift(...o.splice(o.indexOf(l),1));let u=o[0],d=document.createElement(`div`);d.className=`dbp-pop`,d.innerHTML=`
+    </div>`,a.querySelector(`.dbp-sticky__name`).textContent=t.querySelector(`h1`).textContent.trim(),a.querySelector(`.dbp-sticky__atc span`).textContent=r.querySelector(`span`).textContent.trim(),document.body.append(a),document.body.classList.add(`dbp-has-sticky`),t.addEventListener(`dbp:qty`,e=>{let{qty:t,price:n,units:r}=e.detail;a.querySelector(`.dbp-qty__value`).textContent=String(t),a.querySelector(`.dbp-sticky__atc b`).textContent=n,a.querySelector(`.dbp-sticky__units`).textContent=r});let o=e=>{i.value=String(Math.min(9999,Math.max(1,(parseInt(i.value,10)||1)+e))),i.dispatchEvent(new Event(`change`,{bubbles:!0}))};o(0),a.querySelector(`.dbp-qty__minus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`minus`,`click`,`Sticky bar`),o(-1)}),a.querySelector(`.dbp-qty__plus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`plus`,`click`,`Sticky bar`),o(1)}),a.querySelector(`.dbp-sticky__atc`).addEventListener(`click`,()=>{e(`exp_pdp_atc`,`Add to cart`,`click`,`Sticky bar`),r.click()});let c=!1,l=()=>{let t=r.getBoundingClientRect().bottom<0;document.body.classList.toggle(`dbp-sticky-shown`,t),t&&!c&&(c=!0,e(`exp_pdp_sticky_view`,`Sticky bar shown`,`view`,`Sticky bar`))};window.addEventListener(`scroll`,l,{passive:!0}),l()},S=()=>{new MutationObserver(()=>{let e=document.querySelector(`#confirmBox`),t=e?.querySelector(`#messageBox .qcd-popup__cta`);if(!(!e||!t||t.classList.contains(`dbp-pop-tried`))){t.classList.add(`dbp-pop-tried`);try{w(e)}catch{e.classList.remove(`dbp-pop-on`),e.querySelectorAll(`.dbp-pop, .dbp-tier__label, .dbp-tier__per`).forEach(e=>e.remove()),e.querySelector(`.dbp-tiers`)?.classList.remove(`dbp-tiers`)}}}).observe(document.body,{childList:!0,subtree:!0})},C=(e,t)=>{let n=e.filter(e=>e.qty<=t).pop();return u(t*n.total/n.qty)},w=e=>{let t=e.querySelector(`#messageBox`),n=parseInt(t.querySelector(`.qcd-popup__added`).textContent.match(/\d+/)[0],10),r=m(e),i=r.filter(e=>e.qty>1),a=i.filter(e=>e.qty>n),o=i.length>=3?a.find(e=>e.qty===10):void 0;o&&a.unshift(...a.splice(a.indexOf(o),1));let l=a[0],u=t.querySelector(`.added-item`).textContent.trim(),d=t.querySelector(`.am-price-container`),f=t.querySelector(`[data-amcart="qty-input"]`),p=t.querySelector(`.qcd-popup__cta`),_=p.querySelector(`.qcd-popup__add`),v=t.querySelector(`[data-amcart="qty-quote-id"]`).value;if(!t.querySelector(`.qcd-popup__actions`)||!t.querySelector(`.amcart-subtotal`)||!e.querySelector(`.cross`))throw Error(`Popup without its buttons`);let y=document.createElement(`div`);y.className=`dbp-pop`,y.innerHTML=`
     <div class="dbp-pop__head">
       <span class="dbp-pop__check">✓</span>
       <b class="dbp-pop__title">${s.addedToCart}</b>
-      <button type="button" class="dbp-pop__close" aria-label="${s.close}"></button>
     </div>
     <div class="dbp-pop__item">
       <img class="dbp-pop__photo" alt="">
       <span class="dbp-pop__info"><b class="dbp-pop__name"></b><span class="dbp-pop__packs"></span></span>
       <b class="dbp-pop__price"></b>
-    </div>
-    <div class="dbp-pop__actions">
-      <button type="button" class="dbp-pop__continue">${s.continueShopping}</button>
-      <button type="button" class="dbp-pop__cart">${s.goToCart}</button>
-    </div>
-    <p class="dbp-pop__subtotal"><span>${s.cartSubtotal}</span><b></b></p>`,d.querySelector(`.dbp-pop__name`).textContent=n.querySelector(`.added-item`).textContent.trim();let f=`${r} ${r===1?s.pack:s.packs}`,p=i[0]?.units.replace(/^\d+/,e=>String(+e*r));if(d.querySelector(`.dbp-pop__packs`).textContent=p?`${f} · ${p}`:f,d.querySelector(`.dbp-pop__price`).textContent=i.length?c(w(i,r)):``,d.querySelector(`.dbp-pop__subtotal b`).textContent=n.querySelector(`.amcart-subtotal .price`).textContent.trim(),o.length){let t=h(o);l&&t.querySelector(`.dbp-tier[data-qty="${l.qty}"] .dbp-tier__label`).insertAdjacentHTML(`afterbegin`,`<span class="dbp-pop__best">${s.bestseller}</span>`);let i=document.createElement(`button`);i.type=`button`,i.className=`dbp-pop__update`;let a=document.createElement(`p`);a.className=`dbp-pop__more`,a.textContent=s.orderMore,d.querySelector(`.dbp-pop__actions`).before(a,t,i);let f=()=>{t.querySelectorAll(`.dbp-tier`).forEach(e=>{let t=+e.dataset.qty===u.qty;e.classList.toggle(`dbp-tier--on`,t),e.setAttribute(`aria-checked`,String(t))}),i.textContent=s.updateTo.replace(`{packs}`,`${u.qty} ${s.packs}`).replace(`{price}`,c(u.total))};t.addEventListener(`click`,t=>{let n=t.target.closest(`.dbp-tier`);n&&(u=o.find(e=>e.qty===+n.dataset.qty),e(`exp_pdp_popup_tier`,String(u.qty),`click`,C()),f())}),i.addEventListener(`click`,()=>{e(`exp_pdp_popup_update`,`${u.qty}${u===l?` bestseller`:``}`,`click`,C());let t=n.querySelector(`[data-amcart="qty-input"]`);t.value=String(u.qty-r),t.dispatchEvent(new Event(`change`,{bubbles:!0})),n.querySelector(`.qcd-popup__add`).click()}),f()}d.querySelector(`.dbp-pop__close`).addEventListener(`click`,()=>{e(`exp_pdp_popup_close`,`Close`,`click`,C()),t.querySelector(`.cross`).click()}),d.querySelector(`.dbp-pop__continue`).addEventListener(`click`,()=>{e(`exp_pdp_popup_continue`,`Continue shopping`,`click`,C()),n.querySelector(`[data-qcd-continue]`).click()}),d.querySelector(`.dbp-pop__cart`).addEventListener(`click`,()=>{e(`exp_pdp_popup_cart`,`Go to cart`,`click`,C()),n.querySelector(`[data-qcd-cart]`).click()});let g=n.querySelector(`[data-amcart="qty-quote-id"]`).value,_=d.querySelector(`.dbp-pop__photo`);require([`Magento_Customer/js/customer-data`],e=>{let t=e.get(`cart`),n=e=>{let t=e.items?.find(e=>e.item_id===g)?.product_image?.src;return t&&(_.src=t),!!t};if(n(t()))return;let r=t.subscribe(e=>n(e)&&r.dispose())}),n.prepend(d),t.classList.add(`dbp-pop-on`),e(`exp_pdp_popup_view`,o.map(e=>e.qty).join(`,`)||`none`,`view`,C())};n({name:`Improving PDP design + Increasing AOV with bestseller pack preselected in quantity pop-up`,dev:``}),r(`exp_pdp`),new class{constructor(){this.init()}async init(){!o(document.documentElement.lang)||document.body.classList.contains(`dbp`)||(document.body.classList.add(`dbp`),this.addStyles(),S(),document.body.classList.contains(`catalog-product-view`)&&await this.pdp())}addStyles(){let e=document.createElement(`style`);e.textContent=i,document.head.appendChild(e)}async pdp(){this.hideStaticCart();let e=await t(`.product-info-main-block.top`);document.querySelectorAll(`.page-title-wrapper.product`).forEach(t=>{e.contains(t)||t.classList.add(`dbp-hidden`)}),f(e),x(e,(await b(document.querySelector(`.product.media`),e))[0])}hideStaticCart(){let e=document.documentElement,t=()=>{e.classList.contains(`crs-mc-on`)&&e.classList.remove(`crs-mc-on`)};t(),new MutationObserver(t).observe(e,{attributes:!0,attributeFilter:[`class`]})}}})();
+    </div>`,y.querySelector(`.dbp-pop__name`).textContent=u;let b=`${n} ${n===1?s.pack:s.packs}`,x=r[0]?.units.replace(/^\d+/,e=>String(+e*n));if(y.querySelector(`.dbp-pop__packs`).textContent=x?`${b} · ${x}`:b,y.querySelector(`.dbp-pop__price`).textContent=r.length?c(C(r,n)):``,d.before(y),a.length){let e=h(d.querySelector(`ul.prices-tier`),i);i.forEach(e=>e.wrap.parentElement.classList.toggle(`dbp-hidden`,!a.includes(e))),o&&(o.wrap.parentElement.classList.add(`dbp-tier--best`),o.wrap.querySelector(`.dbp-tier__label`).insertAdjacentHTML(`afterbegin`,`<span class="dbp-pop__best">${s.bestseller}</span>`));let t=document.createElement(`p`);t.className=`dbp-pop__more`,t.textContent=s.orderMore,y.append(t);let r=()=>{f.value=String(l.qty-n),f.dispatchEvent(new Event(`change`,{bubbles:!0})),u()},u=()=>{g(i,l),_.textContent=s.updateTo.replace(`{packs}`,`${l.qty} ${s.packs}`).replace(`{price}`,c(l.total))},p=document.getElementById(`product_addtocart_form`)?.querySelector(`#qty`),m=p?.value;e.addEventListener(`click`,e=>{let t=e.target.closest(`.tier-wrap[data-qty]`),n=t&&a.find(e=>e.wrap===t);n&&(p&&p.value!==m&&(p.value=m,p.dispatchEvent(new Event(`change`,{bubbles:!0}))),l=n,r(),setTimeout(u))}),r()}else d.classList.add(`dbp-hidden`),p.classList.add(`dbp-hidden`);let S=y.querySelector(`.dbp-pop__photo`);require([`Magento_Customer/js/customer-data`],e=>{let t=e.get(`cart`),n=e=>{let t=e.items?.find(e=>e.item_id===v)?.product_image?.src;return t&&(S.src=t),!!t};if(n(t()))return;let r=t.subscribe(e=>n(e)&&r.dispose())}),e.classList.add(`dbp-pop-on`)};n({name:`Improving PDP design + Increasing AOV with bestseller pack preselected in quantity pop-up`,dev:``}),r(`exp_pdp`),new class{constructor(){this.init()}async init(){!o(document.documentElement.lang)||document.body.classList.contains(`dbp`)||(document.body.classList.add(`dbp`),this.addStyles(),S(),document.body.classList.contains(`catalog-product-view`)&&await this.pdp())}addStyles(){let e=document.createElement(`style`);e.textContent=i,document.head.appendChild(e)}async pdp(){this.hideStaticCart();let e=await t(`.product-info-main-block.top`);document.querySelectorAll(`.page-title-wrapper.product`).forEach(t=>{e.contains(t)||t.classList.add(`dbp-hidden`)}),f(e),x(e,(await b(document.querySelector(`.product.media`),e))[0])}hideStaticCart(){let e=document.documentElement,t=()=>{e.classList.contains(`crs-mc-on`)&&e.classList.remove(`crs-mc-on`)};t(),new MutationObserver(t).observe(e,{attributes:!0,attributeFilter:[`class`]})}}})();
