@@ -792,10 +792,12 @@ body.dbp #confirmBox.dbp-pop-on > :not(#messageBox, .cross),
 body.dbp #confirmBox.dbp-pop-on #messageBox > :not(.dbp-pop, .am-price-container, .qcd-popup__cta, .qcd-popup__actions, .amcart-subtotal, .message) {
   display: none !important;
 }
+/* Desktop: 12px between the popup's blocks and 10px from the heading to the cart line (Figma, 2026-12-16); mobile
+   keeps 16px */
 body.dbp #confirmBox.dbp-pop-on #messageBox {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   color: #000;
@@ -814,8 +816,11 @@ body.dbp #confirmBox.dbp-pop-on > .cross {
 body.dbp .dbp-pop {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   color: #000;
+}
+body.dbp .dbp-pop__item {
+  margin-top: -2px;
 }
 body.dbp .dbp-pop__head {
   display: flex;
@@ -897,15 +902,17 @@ body.dbp #confirmBox.dbp-pop-on .am-price-container {
   margin: 0;
   padding: 0;
 }
+/* Desktop: the rows touch, 13px under the head (Figma 2059:112249, changed 2026-12-16); mobile keeps 6px */
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers {
   grid-template-columns: 30px minmax(0, 1fr) auto auto auto;
   column-gap: 8px;
-  row-gap: 6px;
+  row-gap: 0;
   margin: 0;
   padding: 6px;
   border-radius: 12px;
 }
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-wrap {
+  box-sizing: border-box;
   column-gap: 8px;
   min-height: 48px;
   border-radius: 8px;
@@ -916,13 +923,23 @@ body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers > li.final-price {
 }
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers > li.tier-label {
   order: -2;
+  margin-bottom: 13px !important;
 }
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers > li.dbp-tier--best {
   order: -1;
 }
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers li.dbp-tier--best .tier-wrap {
-  height: 64px;
-  padding-top: 10px;
+  min-height: 53px;
+}
+/* The bestseller tag stands above the label and sticks out over the row's top edge; a label that wraps makes the
+   row taller instead of running under the tag */
+body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers li.dbp-tier--best .dbp-tier__label {
+  position: relative;
+  top: -10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .checkmark {
   margin-left: 10px;
@@ -933,6 +950,7 @@ body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-label .total {
 }
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-label .tier-wrap {
   height: auto;
+  min-height: 0;
   padding: 6px 0;
 }
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-label .tier-checkbox-container,
@@ -946,11 +964,8 @@ body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .tier-price-amount .price {
 body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers .dbp-tier__per {
   font-size: 13px;
 }
-/* The bestseller tag sits on the row's top edge, above its label */
 body.dbp .dbp-pop__best {
-  position: absolute;
-  top: -11px;
-  padding: 4px 8px 4px 23px;
+  padding: 2px 8px 2px 23px;
   border: 1px solid #fff;
   border-radius: 6px;
   background: #fc7a22 url("https://cdn-ab.conversionrate.store/ab-media/dutch-bulbs/pdp/star-white.svg") 8px center / 11px no-repeat;
@@ -1344,6 +1359,87 @@ body.dbp #confirmBox.dbp-pop-on .amcart-subtotal .price {
     top: 20px;
     right: 16px;
   }
+  body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers {
+    row-gap: 6px;
+  }
+  body.dbp #confirmBox.dbp-pop-on #messageBox,
+  body.dbp .dbp-pop {
+    gap: 16px;
+  }
+  body.dbp .dbp-pop__item {
+    margin-top: 0;
+  }
+  /* 10px from the head to the first row, 6px between the rows */
+  body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers > li.tier-label {
+    margin-bottom: 4px !important;
+  }
+  body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers li.dbp-tier--best .tier-wrap {
+    min-height: 52px;
+  }
+  body.dbp #confirmBox.dbp-pop-on ul.dbp-tiers li.dbp-tier--best .dbp-tier__label {
+    top: -11px;
+    gap: 4px;
+  }
+}
+
+/* ---------- Desktop: the design's tighter buy box ----------
+   The designer tightened the buy box (Figma 1759:84516, 2026-12-16) so that it fits the screen's height down to
+   the last USP: 18px between its blocks, 10px around the tier table's heading, 4px between the attributes. */
+@media (min-width: 769px) {
+  body.dbp .dbp-buybox .page-title-wrapper h1.page-title {
+    margin-bottom: 4px !important;
+  }
+  body.dbp .dbp-buybox > .product-title-subtitle {
+    row-gap: 8px;
+  }
+  body.dbp .dbp-buybox > .product-special-attr {
+    margin-top: 4px;
+  }
+  /* The theme puts 9px under the attributes and 5px under the size chart link */
+  body.dbp .dbp-buybox .product-special-attr :is(.product.attribute, .size-chart) {
+    margin-bottom: 0 !important;
+  }
+  body.dbp .dbp-buybox > .product-special-attr {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  body.dbp .dbp-buybox > .heading-title.price-info {
+    margin-top: 10px;
+  }
+  /* The rows touch; their border and the head's padding count in their heights. \`:not(#dbp-none)\` gives the
+     id weight the shared tier table rules have, without reaching the popup's table. */
+  body.dbp .dbp-buybox:not(#dbp-none) ul.dbp-tiers {
+    row-gap: 0;
+    margin-bottom: 18px;
+  }
+  body.dbp .dbp-buybox:not(#dbp-none) ul.dbp-tiers .tier-wrap {
+    box-sizing: border-box;
+  }
+  body.dbp .dbp-buybox:not(#dbp-none) ul.dbp-tiers .tier-label .tier-wrap {
+    min-height: 0;
+  }
+  body.dbp .dbp-price {
+    margin-bottom: 18px;
+  }
+  /* The theme pads the add-to-cart form 15px from the top, on top of the price row's gap */
+  body.dbp .dbp-buybox .product-add-form {
+    padding-top: 0 !important;
+  }
+  body.dbp .dbp-buybox .trust-block {
+    margin-top: 18px;
+  }
+  body.dbp .dbp-buybox .trust-block__payments {
+    margin-bottom: 18px;
+  }
+  body.dbp .dbp-buybox .trust-block__usps {
+    gap: 20px;
+    padding: 24px 16px;
+  }
+  /* The social links row is empty once the wishlist link has moved to the price row, but keeps 12px margins */
+  body.dbp .dbp-buybox .product-social-links {
+    margin: 0;
+  }
 }
 
 /* ---------- The client's own PDP tweaks ----------
@@ -1351,8 +1447,8 @@ body.dbp #confirmBox.dbp-pop-on .amcart-subtotal .price {
    dark-green -/+ buttons, sized up below 1025px), dbx-pdp-btn-center (the add-to-cart row below 768px),
    dbx-ppcol (the tier table's price column, inline styles), dbx-pdp-facts (gallery and buy box in .dbx-pdp-top,
    a key facts card under the photos) and dbx-reassure (a line under add to cart). They use the form's id,
-   !important and inline styles, so the design's look is restated here the same way. The key facts card and the
-   reassurance line stay, as in control (decided 2026-12-14). */
+   !important and inline styles, so the design's look is restated here the same way. The key facts card stays, as in
+   control (decided 2026-12-14); the reassurance line is hidden (decided 2026-12-16). */
 body.dbp .dbp-buybox #product_addtocart_form .field.qty a:is(.qtyminus, .qtyplus) {
   border-radius: 11px !important;
   background: #bdbdbd !important;
@@ -1387,17 +1483,16 @@ body.dbp .dbp-main > .dbp-aside {
     position: static;
   }
 }
-/* The theme floats the add-to-cart row and fixes its height below the button's, and the reassurance line clears
-   floats, so its margin is lost: the row takes its full height and the line keeps its distance with padding */
+/* The theme floats the add-to-cart row and fixes its height below the button's: the row takes its full height */
 body.dbp .dbp-buybox .box-tocart {
   float: none;
 }
 body.dbp .dbp-buybox .box-tocart .fieldset {
   height: auto;
 }
-body.dbp .dbp-buybox .dbx-reassure {
-  margin: 0 !important;
-  padding-top: 14px !important;
+/* dbx-reassure adds its line under add to cart with an inline display: the variant leaves it out */
+body.dbp .dbx-reassure {
+  display: none !important;
 }
 @media (max-width: 1024px) {
   body.dbp .dbp-buybox #product_addtocart_form .field.qty {
@@ -1466,7 +1561,7 @@ body.dbp .dbp-buybox .dbx-reassure {
         </div>
         <button type="button" class="dbp-sticky__atc"><span></span><b></b></button>
       </div>
-    </div>`,a.querySelector(`.dbp-sticky__name`).textContent=t.querySelector(`h1`).textContent.trim(),a.querySelector(`.dbp-sticky__atc span`).textContent=r.querySelector(`span`).textContent.trim(),document.body.append(a),document.body.classList.add(`dbp-has-sticky`),t.addEventListener(`dbp:qty`,e=>{let{qty:t,price:n,units:r}=e.detail;a.querySelector(`.dbp-qty__value`).textContent=String(t),a.querySelector(`.dbp-sticky__atc b`).textContent=n,a.querySelector(`.dbp-sticky__units`).textContent=r});let o=e=>{i.value=String(Math.min(9999,Math.max(1,(parseInt(i.value,10)||1)+e))),i.dispatchEvent(new Event(`change`,{bubbles:!0}))};o(0),a.querySelector(`.dbp-qty__minus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`minus`,`click`,`Sticky bar`),o(-1)}),a.querySelector(`.dbp-qty__plus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`plus`,`click`,`Sticky bar`),o(1)}),a.querySelector(`.dbp-sticky__atc`).addEventListener(`click`,()=>{e(`exp_pdp_atc`,`Add to cart`,`click`,`Sticky bar`),r.click()});let c=!1,l=()=>{let t=r.getBoundingClientRect().bottom<0;document.body.classList.toggle(`dbp-sticky-shown`,t),t&&!c&&(c=!0,e(`exp_pdp_sticky_view`,`Sticky bar shown`,`view`,`Sticky bar`))};window.addEventListener(`scroll`,l,{passive:!0}),l()},E=()=>{new MutationObserver(()=>{let e=document.querySelector(`#confirmBox`),t=e?.querySelector(`#messageBox .qcd-popup__cta`);if(!(!e||!t||t.classList.contains(`dbp-pop-tried`))){t.classList.add(`dbp-pop-tried`);try{O(e)}catch{e.classList.remove(`dbp-pop-on`),e.querySelectorAll(`.dbp-pop, .dbp-tier__label, .dbp-tier__per`).forEach(e=>e.remove()),e.querySelector(`.dbp-tiers`)?.classList.remove(`dbp-tiers`)}}}).observe(document.body,{childList:!0,subtree:!0})},D=(e,t)=>{let n=e.filter(e=>e.qty<=t).pop();return p(t*n.total/n.qty)},O=e=>{let t=e.querySelector(`#messageBox`),n=parseInt(t.querySelector(`.qcd-popup__added`).textContent.match(/\d+/)[0],10),r=v(e),i=r.filter(e=>e.qty>1),a=i.filter(e=>e.qty>n),o=i.length>=3?a.find(e=>e.qty===10):void 0;o&&a.unshift(...a.splice(a.indexOf(o),1));let c=a[0],l=t.querySelector(`.added-item`).textContent.trim(),u=t.querySelector(`.am-price-container`),f=t.querySelector(`[data-amcart="qty-input"]`),p=t.querySelector(`.qcd-popup__cta`),m=p.querySelector(`.qcd-popup__add`),h=t.querySelector(`[data-amcart="qty-quote-id"]`).value;if(!t.querySelector(`.qcd-popup__actions`)||!t.querySelector(`.amcart-subtotal`)||!e.querySelector(`.cross`))throw Error(`Popup without its buttons`);let g=document.createElement(`div`);g.className=`dbp-pop`,g.innerHTML=`
+    </div>`,a.querySelector(`.dbp-sticky__name`).textContent=t.querySelector(`h1`).textContent.trim(),a.querySelector(`.dbp-sticky__atc span`).textContent=r.querySelector(`span`).textContent.trim(),document.body.append(a),document.body.classList.add(`dbp-has-sticky`),t.addEventListener(`dbp:qty`,e=>{let{qty:t,price:n,units:r}=e.detail;a.querySelector(`.dbp-qty__value`).textContent=String(t),a.querySelector(`.dbp-sticky__atc b`).textContent=n,a.querySelector(`.dbp-sticky__units`).textContent=r});let o=e=>{i.value=String(Math.min(9999,Math.max(1,(parseInt(i.value,10)||1)+e))),i.dispatchEvent(new Event(`change`,{bubbles:!0}))};o(0),a.querySelector(`.dbp-qty__minus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`minus`,`click`,`Sticky bar`),o(-1)}),a.querySelector(`.dbp-qty__plus`).addEventListener(`click`,()=>{e(`exp_pdp_qty`,`plus`,`click`,`Sticky bar`),o(1)}),a.querySelector(`.dbp-sticky__atc`).addEventListener(`click`,()=>{e(`exp_pdp_atc`,`Add to cart`,`click`,`Sticky bar`),r.click()});let c=!1,l=()=>{let t=r.getBoundingClientRect().bottom<0;document.body.classList.toggle(`dbp-sticky-shown`,t),t&&!c&&(c=!0,e(`exp_pdp_sticky_view`,`Sticky bar shown`,`view`,`Sticky bar`))};window.addEventListener(`scroll`,l,{passive:!0}),l()},E=()=>{new MutationObserver(()=>{let e=document.querySelector(`#confirmBox`),t=e?.querySelector(`#messageBox .qcd-popup__cta`);if(!(!e||!t||t.classList.contains(`dbp-pop-tried`))){t.classList.add(`dbp-pop-tried`);try{O(e)}catch{e.classList.remove(`dbp-pop-on`),e.querySelectorAll(`.dbp-pop, .dbp-tier__label, .dbp-tier__per`).forEach(e=>e.remove()),e.querySelector(`.dbp-tiers`)?.classList.remove(`dbp-tiers`)}}}).observe(document.body,{childList:!0,subtree:!0})},D=(e,t)=>{let n=e.filter(e=>e.qty<=t).pop();return p(t*n.total/n.qty)},O=e=>{let t=e.querySelector(`#messageBox`),n=parseInt(t.querySelector(`.qcd-popup__added`).textContent.match(/\d+/)[0],10),r=v(e),i=r.filter(e=>e.qty>1),a=i.filter(e=>e.qty>n),o=a.length>=2?[...a].sort((e,t)=>e.total-t.total)[1]:void 0;o&&a.unshift(...a.splice(a.indexOf(o),1));let c=a[0],l=t.querySelector(`.added-item`).textContent.trim(),u=t.querySelector(`.am-price-container`),f=t.querySelector(`[data-amcart="qty-input"]`),p=t.querySelector(`.qcd-popup__cta`),m=p.querySelector(`.qcd-popup__add`),h=t.querySelector(`[data-amcart="qty-quote-id"]`).value;if(!t.querySelector(`.qcd-popup__actions`)||!t.querySelector(`.amcart-subtotal`)||!e.querySelector(`.cross`))throw Error(`Popup without its buttons`);let g=document.createElement(`div`);g.className=`dbp-pop`,g.innerHTML=`
     <div class="dbp-pop__head">
       <span class="dbp-pop__check">✓</span>
       <b class="dbp-pop__title">${s.addedToCart}</b>
