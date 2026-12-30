@@ -725,6 +725,14 @@
     object-fit: cover;
   }
 
+  /* the opened photo: whole on the screen; the theme stretches it to the screen width, cropped and blurry */
+  .epdp .product-media-modal__content > .global-media-settings {
+    width: min(100%, calc(100vh - 90px));
+    height: auto;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
   .epdp-tagline {
     position: absolute;
     top: 80%;
